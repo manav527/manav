@@ -72,13 +72,13 @@ details[open]>summary .n:before{content:"▾ "}
   <label for="top">Topic (subject ke andar)</label>
   <input type="text" id="top" list="tops" autocomplete="off" placeholder="Topic ka naam">
   <datalist id="tops"></datalist>
-  <label for="files">PDF (optional, ek ya zyada)</label>
-  <input type="file" id="files" accept="application/pdf,.pdf" multiple>
+  <label for="files">File (PDF, HTML ya koi bhi, ek ya zyada)</label>
+  <input type="file" id="files" multiple>
   <button class="save" id="save">Save karo</button>
   <div id="msg"></div>
 </div>
 
-<input type="search" id="q" placeholder="Subject, topic ya PDF dhoondho" style="margin-bottom:12px;width:100%;padding:11px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font-size:16px">
+<input type="search" id="q" placeholder="Subject, topic ya file dhoondho" style="margin-bottom:12px;width:100%;padding:11px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font-size:16px">
 <div id="list"></div>
 <div class="hint">📲 Phone me install: browser menu me “Add to Home Screen” dabao, naam Manav rakho.</div>
 </main>
@@ -115,7 +115,7 @@ function header(nSub,nPdf,editing){
   var av=document.getElementById("av");if(photo){av.textContent="";av.style.backgroundImage="url("+photo+")";}else{av.style.backgroundImage="";av.textContent=(profile.trim()[0]||"M").toUpperCase();}
   document.getElementById("pt").innerHTML=editing
     ?'<input class="pi" id="pin" maxlength="30" value="'+esc(profile)+'">'
-    :'<b>Namaste, '+esc(profile)+' 👋</b><span>'+nSub+' subject · '+nPdf+' PDF</span>';
+    :'<b>Namaste, '+esc(profile)+' 👋</b><span>'+nSub+' subject · '+nPdf+' file</span>';
   document.getElementById("ed").textContent=editing?"✔️":"✏️";
   if(editing){var p=document.getElementById("pin");p.focus();p.onkeydown=function(e){if(e.key==="Enter")finishEdit();};}
 }
@@ -165,12 +165,12 @@ async function render(){
     });
     if(term&&!subHit&&!shown.length)return;
     var total=shown.reduce(function(a,x){return a+x[1].length},0);
-    html+='<details class="sub" data-k="'+esc(s)+'"'+(openKeys[s]||term?' open':'')+'><summary><span class="n">📁 '+esc(s)+'</span><span class="cnt">'+shown.length+' topic · '+total+' PDF</span></summary>';
+    html+='<details class="sub" data-k="'+esc(s)+'"'+(openKeys[s]||term?' open':'')+'><summary><span class="n">📁 '+esc(s)+'</span><span class="cnt">'+shown.length+' topic · '+total+' file</span></summary>';
     if(!shown.length)html+='<div class="em">Abhi koi topic nahi. Upar se topic add karo.</div>';
     shown.forEach(function(x){
       var k=s+"\u0001"+x[0];
-      html+='<details class="top" data-k="'+esc(k)+'"'+(openKeys[k]||term?' open':'')+'><summary><span class="n">📂 '+esc(x[0])+'</span><span class="cnt">'+x[1].length+' PDF</span></summary>';
-      if(!x[1].length)html+='<div class="em">Is topic me abhi PDF nahi hai.</div>';
+      html+='<details class="top" data-k="'+esc(k)+'"'+(openKeys[k]||term?' open':'')+'><summary><span class="n">📂 '+esc(x[0])+'</span><span class="cnt">'+x[1].length+' file</span></summary>';
+      if(!x[1].length)html+='<div class="em">Is topic me abhi koi file nahi hai.</div>';
       x[1].forEach(function(i){
         html+='<div class="row"><div class="nm">📄 '+esc(i.name)+'</div><span class="sz">'+fmt(i.size)+'</span>'
         +'<button class="ghost" data-a="open" data-id="'+i.id+'">Kholo</button>'
@@ -207,21 +207,21 @@ document.getElementById("q").addEventListener("input",render);
 document.getElementById("sub").addEventListener("input",render);
 document.getElementById("save").addEventListener("click",async function(){
   var msg=document.getElementById("msg"),s=document.getElementById("sub").value.trim(),t=document.getElementById("top").value.trim();
-  var files=Array.from(document.getElementById("files").files).filter(function(f){return /\.pdf$/i.test(f.name)||f.type==="application/pdf"});
+  var files=Array.from(document.getElementById("files").files);
   if(!s){msg.textContent="Pehle subject ka naam likho.";return;}
-  if(files.length&&!t){msg.textContent="PDF save karne ke liye topic ka naam bhi likho.";return;}
+  if(files.length&&!t){msg.textContent="File save karne ke liye topic ka naam bhi likho.";return;}
   try{
     if(!files.length)await put({subject:s,topic:t,marker:true,added:Date.now()});
     for(var f of files)await put({subject:s,topic:t,name:f.name,size:f.size,blob:f,added:Date.now()});
   }catch(e){msg.textContent="Save nahi hua, dobara try karo.";return;}
   openKeys[s]=true;if(t)openKeys[s+"\u0001"+t]=true;
   document.getElementById("files").value="";
-  msg.textContent=files.length?files.length+" PDF “"+s+" › "+t+"” me save ho gayi.":"Folder ban gaya: "+s+(t?" › "+t:"");
+  msg.textContent=files.length?files.length+" file “"+s+" › "+t+"” me save ho gayi.":"Folder ban gaya: "+s+(t?" › "+t:"");
   render();
 });
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
 idb().then(function(){
-  if(memOnly)document.getElementById("msg").textContent="Dhyan do: is browser me storage band hai, PDF sirf is session tak rahengi.";
+  if(memOnly)document.getElementById("msg").textContent="Dhyan do: is browser me storage band hai, file sirf is session tak rahengi.";
   render();
 });
 </script>
